@@ -6,37 +6,40 @@
   <title>Conferência Mega-Sena - Bolão</title>
   <style>
     :root { --verde: #209869; --verde-escuro: #16724e; --fundo: #f4f6f8; --texto: #222; }
-    body { font-family: system-ui, -apple-system, sans-serif; max-width: 780px; margin: 20px auto; padding: 0 14px; background: var(--fundo); color: var(--texto); }
-    .card { background: #fff; padding: 16px; border-radius: 10px; box-shadow: 0 2px 6px rgba(0,0,0,0.06); margin-bottom: 16px; }
-    h2 { margin: 0 0 12px 0; font-size: 18px; }
+    body { font-family: system-ui, -apple-system, sans-serif; max-width: 780px; margin: 12px auto; padding: 0 10px; background: var(--fundo); color: var(--texto); }
+    .card { background: #fff; padding: 10px 12px; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); margin-bottom: 10px; }
+    h2 { margin: 0 0 8px 0; font-size: 16px; }
     
     /* Menu de navegação (3 páginas/abas) */
-    .abas { display: flex; gap: 8px; margin-bottom: 16px; }
+    .abas { display: flex; gap: 6px; margin-bottom: 10px; }
     .aba-btn {
-      flex: 1; padding: 12px 8px; border: none; border-radius: 8px;
-      background: #e2e8f0; color: #334155; font-weight: bold; font-size: 14px;
+      flex: 1; padding: 8px 6px; border: none; border-radius: 6px;
+      background: #e2e8f0; color: #334155; font-weight: bold; font-size: 13px;
       cursor: pointer; transition: 0.2s; text-align: center;
     }
     .aba-btn:hover { background: #cbd5e1; }
     .aba-btn.ativa { background: var(--verde); color: #fff; }
 
     /* Seletor de concurso */
-    .controles { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 12px; }
-    select { padding: 8px 12px; border-radius: 6px; border: 1px solid #cbd5e1; font-size: 15px; background: #fff; }
+    .controles { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 8px; }
+    select { padding: 5px 8px; border-radius: 6px; border: 1px solid #cbd5e1; font-size: 14px; background: #fff; }
 
-    /* Bolas */
-    .bola { display: inline-block; width: 32px; height: 32px; line-height: 32px; text-align: center; border-radius: 50%; background: #e2e8f0; font-weight: bold; margin: 2px; font-size: 14px; }
+    /* Bolas mais compactas */
+    .bola { display: inline-block; width: 24px; height: 24px; line-height: 24px; text-align: center; border-radius: 50%; background: #e2e8f0; font-weight: bold; margin: 1px; font-size: 11px; }
     .acerto { background: var(--verde); color: #fff; }
-    .sorteada { background: var(--verde); color: #fff; width: 38px; height: 38px; line-height: 38px; font-size: 16px; }
-    .badge { font-size: 13px; font-weight: bold; color: var(--verde-escuro); margin-left: 6px; }
-    .vazio { color: #64748b; font-style: italic; padding: 12px 0; }
+    .sorteada { background: var(--verde); color: #fff; width: 32px; height: 32px; line-height: 32px; font-size: 14px; margin: 2px; }
+    .badge { font-size: 11px; font-weight: bold; color: var(--verde-escuro); margin-left: 4px; }
+    .vazio { color: #64748b; font-style: italic; padding: 8px 0; font-size: 13px; }
 
+    /* Tabela adensada */
     table { width: 100%; border-collapse: collapse; }
-    td, th { padding: 10px 6px; border-bottom: 1px solid #eee; text-align: left; vertical-align: middle; }
-    th { font-size: 13px; color: #64748b; text-transform: uppercase; }
+    td, th { padding: 3px 4px; border-bottom: 1px solid #eee; text-align: left; vertical-align: middle; line-height: 1.15; font-size: 13px; }
+    th { font-size: 11px; color: #64748b; text-transform: uppercase; padding-bottom: 5px; }
+    tr:last-child td { border-bottom: none; }
+
     @media (max-width: 520px) {
-      .bola { width: 28px; height: 28px; line-height: 28px; font-size: 12px; }
-      td, th { padding: 8px 4px; font-size: 13px; }
+      .bola { width: 22px; height: 22px; line-height: 22px; font-size: 10.5px; margin: 0.5px; }
+      td, th { padding: 3px 2px; font-size: 12px; }
     }
   </style>
 </head>

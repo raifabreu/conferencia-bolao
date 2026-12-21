@@ -6,28 +6,48 @@
   <title>Conferência Mega-Sena - Bolão</title>
   <style>
     :root { --verde: #209869; --verde-escuro: #16724e; --fundo: #f4f6f8; --texto: #222; }
-    body { font-family: system-ui, -apple-system, sans-serif; max-width: 780px; margin: 12px auto; padding: 0 10px; background: var(--fundo); color: var(--texto); }
-    .card { background: #fff; padding: 10px 12px; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); margin-bottom: 10px; }
-    h2 { margin: 0 0 8px 0; font-size: 16px; }
-    
+    body { font-family: system-ui, -apple-system, sans-serif; max-width: 780px; margin: 10px auto; padding: 0 10px; background: var(--fundo); color: var(--texto); }
+    .card { background: #fff; padding: 8px 10px; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); margin-bottom: 8px; }
+    h2 { margin: 0 0 6px 0; font-size: 15px; }
+
     /* Menu de navegação (3 páginas/abas) */
-    .abas { display: flex; gap: 6px; margin-bottom: 10px; }
+    .abas { display: flex; gap: 6px; margin-bottom: 8px; }
     .aba-btn {
-      flex: 1; padding: 8px 6px; border: none; border-radius: 6px;
-      background: #e2e8f0; color: #334155; font-weight: bold; font-size: 13px;
+      flex: 1; padding: 7px 6px; border: none; border-radius: 6px;
+      background: #e2e8f0; color: #334155; font-weight: bold; font-size: 12px;
       cursor: pointer; transition: 0.2s; text-align: center;
     }
     .aba-btn:hover { background: #cbd5e1; }
     .aba-btn.ativa { background: var(--verde); color: #fff; }
 
-    /* Seletor de concurso */
-    .controles { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 8px; }
-    select { padding: 5px 8px; border-radius: 6px; border: 1px solid #cbd5e1; font-size: 14px; background: #fff; }
+    /* Seção compacta de resultado e navegador */
+    .card-resultado { padding: 7px 10px; }
+    .controles {
+      display: flex; align-items: center; gap: 4px; margin-bottom: 6px; flex-wrap: nowrap;
+    }
+    .nav-btn {
+      padding: 4px 7px; border: 1px solid #cbd5e1; border-radius: 5px;
+      background: #f8fafc; color: #334155; font-size: 12px; font-weight: bold;
+      cursor: pointer; line-height: 1.2; flex-shrink: 0;
+    }
+    .nav-btn:hover:not(:disabled) { background: #e2e8f0; }
+    .nav-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    select {
+      flex: 1; min-width: 0; padding: 4px 6px; border-radius: 5px;
+      border: 1px solid #cbd5e1; font-size: 12.5px; background: #fff;
+    }
+
+    .resultado-linha {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; flex-wrap: wrap;
+    }
+    .resultado-info { font-size: 12px; color: #475569; margin: 0; }
+    .resultado-bolas { display: flex; align-items: center; gap: 3px; flex-wrap: wrap; }
 
     /* Bolas mais compactas */
     .bola { display: inline-block; width: 24px; height: 24px; line-height: 24px; text-align: center; border-radius: 50%; background: #e2e8f0; font-weight: bold; margin: 1px; font-size: 11px; }
     .acerto { background: var(--verde); color: #fff; }
-    .sorteada { background: var(--verde); color: #fff; width: 32px; height: 32px; line-height: 32px; font-size: 14px; margin: 2px; }
+    .sorteada { background: var(--verde); color: #fff; width: 26px; height: 26px; line-height: 26px; font-size: 12px; margin: 0; }
     .badge { font-size: 11px; font-weight: bold; color: var(--verde-escuro); margin-left: 4px; }
     .vazio { color: #64748b; font-style: italic; padding: 8px 0; font-size: 13px; }
 
@@ -38,7 +58,9 @@
     tr:last-child td { border-bottom: none; }
 
     @media (max-width: 520px) {
+      .aba-btn { font-size: 11px; padding: 6px 4px; }
       .bola { width: 22px; height: 22px; line-height: 22px; font-size: 10.5px; margin: 0.5px; }
+      .sorteada { width: 24px; height: 24px; line-height: 24px; font-size: 11px; }
       td, th { padding: 3px 2px; font-size: 12px; }
     }
   </style>
@@ -47,20 +69,25 @@
 
   <!-- Navegação das 3 Páginas -->
   <nav class="abas">
-    <button class="aba-btn" data-grupo="TREZE" onclick="mudarPagina('TREZE')">TREZE</button>
-    <button class="aba-btn" data-grupo="MEGA" onclick="mudarPagina('MEGA')">MEGA</button>
-    <button class="aba-btn" data-grupo="OUTROS" onclick="mudarPagina('OUTROS')">OUTROS</button>
+    <button class="aba-btn" data-grupo="TREZE" onclick="mudarPagina('TREZE')">TREZE DE OURO</button>
+    <button class="aba-btn" data-grupo="MEGA" onclick="mudarPagina('MEGA')">MEGA SENA 2026</button>
+    <button class="aba-btn" data-grupo="OUTROS" onclick="mudarPagina('OUTROS')">OUTROS CONCURSOS</button>
   </nav>
 
-  <!-- Resultado e Seletor dos últimos 20 concursos -->
-  <div class="card">
+  <!-- Resultado e Seletor Compacto dos últimos 20 concursos -->
+  <div class="card card-resultado">
     <div class="controles">
-      <label for="select-concurso"><strong>Concurso:</strong></label>
+      <button class="nav-btn" id="btn-antigo" onclick="irParaConcurso('antigo')" title="Mais antigo">⏮</button>
+      <button class="nav-btn" id="btn-anterior" onclick="irParaConcurso('anterior')" title="Anterior">◀</button>
       <select id="select-concurso" onchange="renderizarConferencia()">
         <option>Carregando últimos 20...</option>
       </select>
+      <button class="nav-btn" id="btn-proximo" onclick="irParaConcurso('proximo')" title="Próximo">▶</button>
+      <button class="nav-btn" id="btn-atual" onclick="irParaConcurso('atual')" title="Mais atual">⏭</button>
     </div>
-    <div id="resultado">Buscando resultados oficiais...</div>
+    <div id="resultado" class="resultado-linha">
+      <span class="resultado-info">Buscando resultados oficiais...</span>
+    </div>
   </div>
 
   <!-- Tabela de Volantes -->
@@ -88,11 +115,16 @@
     const API_ULTIMO = "https://loteriascaixa-api.herokuapp.com/api/megasena/latest";
     const API_CONCURSO = (num) => `https://loteriascaixa-api.herokuapp.com/api/megasena/${num}`;
 
-    let concursos = [];   // Armazena os últimos 20 concursos
+    const TITULOS_GRUPOS = {
+      TREZE: "TREZE DE OURO",
+      MEGA: "MEGA SENA 2026",
+      OUTROS: "OUTROS CONCURSOS"
+    };
+
+    let concursos = [];   // Armazena os últimos 20 concursos (índice 0 = mais atual, último índice = mais antigo)
     let volantes = [];    // Armazena todos os volantes da planilha
     let grupoAtual = "TREZE";
 
-    // Lê a hashtag da URL (ex: #mega, #treze, #outros) para permitir links diretos
     function lerGrupoDaUrl() {
       const hash = window.location.hash.replace('#', '').toUpperCase();
       if (hash === 'MEGA' || hash === 'TREZE' || hash === 'OUTROS') {
@@ -107,8 +139,31 @@
       document.querySelectorAll('.aba-btn').forEach(btn => {
         btn.classList.toggle('ativa', btn.dataset.grupo === grupo);
       });
-      document.getElementById('titulo-pagina').innerText = `Volantes: ${grupo}`;
+      document.getElementById('titulo-pagina').innerText = `Volantes: ${TITULOS_GRUPOS[grupo]}`;
       renderizarConferencia();
+    }
+
+    function irParaConcurso(acao) {
+      if (concursos.length === 0) return;
+      const select = document.getElementById('select-concurso');
+      let idx = Number(select.value) || 0;
+      const ultimoIdx = concursos.length - 1;
+
+      if (acao === 'atual') idx = 0;
+      else if (acao === 'proximo') idx = Math.max(0, idx - 1);
+      else if (acao === 'anterior') idx = Math.min(ultimoIdx, idx + 1);
+      else if (acao === 'antigo') idx = ultimoIdx;
+
+      select.value = String(idx);
+      renderizarConferencia();
+    }
+
+    function atualizarBotoesNavegacao(idx) {
+      const ultimoIdx = concursos.length - 1;
+      document.getElementById('btn-antigo').disabled = idx >= ultimoIdx;
+      document.getElementById('btn-anterior').disabled = idx >= ultimoIdx;
+      document.getElementById('btn-proximo').disabled = idx <= 0;
+      document.getElementById('btn-atual').disabled = idx <= 0;
     }
 
     async function inicializar() {
@@ -116,10 +171,9 @@
       document.querySelectorAll('.aba-btn').forEach(btn => {
         btn.classList.toggle('ativa', btn.dataset.grupo === grupoAtual);
       });
-      document.getElementById('titulo-pagina').innerText = `Volantes: ${grupoAtual}`;
+      document.getElementById('titulo-pagina').innerText = `Volantes: ${TITULOS_GRUPOS[grupoAtual]}`;
 
       try {
-        // 1. Carrega os volantes da planilha e o último concurso em paralelo
         const [resCsv, resUltimo] = await Promise.all([
           fetch(URL_PLANILHA_CSV),
           fetch(API_ULTIMO)
@@ -131,7 +185,6 @@
         const ultimo = await resUltimo.json();
         const numUltimo = ultimo.concurso;
 
-        // 2. Busca os 19 concursos anteriores em paralelo (total: 20)
         const promessas = [];
         for (let i = 1; i < 20; i++) {
           promessas.push(
@@ -143,7 +196,6 @@
         const anteriores = await Promise.all(promessas);
         concursos = [ultimo, ...anteriores.filter(Boolean)];
 
-        // Preenche o seletor
         const select = document.getElementById('select-concurso');
         select.innerHTML = concursos.map((c, idx) =>
           `<option value="${idx}">Concurso ${c.concurso} (${c.data})</option>`
@@ -151,13 +203,13 @@
 
         renderizarConferencia();
       } catch (err) {
-        document.getElementById('resultado').innerText = "Erro ao carregar dados. Verifique o link CSV da planilha.";
+        document.getElementById('resultado').innerHTML = `<span class="resultado-info">Erro ao carregar dados. Verifique o link CSV da planilha.</span>`;
         console.error(err);
       }
     }
 
     function parseCSV(texto) {
-      const linhas = texto.trim().split('\n').slice(1); // Ignora cabeçalho
+      const linhas = texto.trim().split('\n').slice(1);
       return linhas.map(linha => {
         const cols = linha.split(',').map(c => c.replace(/"/g, '').trim());
         return {
@@ -178,24 +230,24 @@
     }
 
     function renderizarConferencia() {
-      const idx = document.getElementById('select-concurso').value || 0;
+      const idx = Number(document.getElementById('select-concurso').value) || 0;
       const sorteio = concursos[idx];
       if (!sorteio) return;
 
+      atualizarBotoesNavegacao(idx);
+
       const dezenasSorteadas = sorteio.dezenas.map(n => String(n).padStart(2, '0'));
 
-      // Exibe resultado oficial
       document.getElementById('resultado').innerHTML = `
-        <p style="margin:0 0 8px 0;"><strong>Sorteio ${sorteio.concurso}</strong> — ${sorteio.data}</p>
-        <div>${dezenasSorteadas.map(d => `<span class="bola sorteada">${d}</span>`).join('')}</div>
+        <p class="resultado-info"><strong>Concurso ${sorteio.concurso}</strong> (${sorteio.data})</p>
+        <div class="resultado-bolas">${dezenasSorteadas.map(d => `<span class="bola sorteada">${d}</span>`).join('')}</div>
       `;
 
-      // Filtra os volantes pela página ativa (TREZE, MEGA ou OUTROS)
       const filtrados = filtrarPorGrupo(volantes, grupoAtual);
       const tbody = document.querySelector('#tabela-jogos tbody');
 
       if (filtrados.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="3" class="vazio">Nenhum volante encontrado para o grupo ${grupoAtual}.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="3" class="vazio">Nenhum volante encontrado para ${TITULOS_GRUPOS[grupoAtual]}.</td></tr>`;
         return;
       }
 

@@ -3,134 +3,167 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Conferência Mega-Sena - Bolão</title>
+  <title>Extrato Mega-Sena</title>
+  <!-- html2canvas para gerar imagem direto no celular/PC -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <style>
-    :root { --verde: #209869; --verde-escuro: #16724e; --fundo: #f4f6f8; --texto: #222; }
-    body { font-family: system-ui, -apple-system, sans-serif; max-width: 780px; margin: 10px auto; padding: 0 10px; background: var(--fundo); color: var(--texto); }
-    .card { background: #fff; padding: 8px 10px; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); margin-bottom: 8px; }
-    h2 { margin: 0 0 6px 0; font-size: 15px; }
-
-    /* Menu de navegação (3 páginas/abas) */
-    .abas { display: flex; gap: 6px; margin-bottom: 8px; }
+    :root { --verde: #209869; --verde-escuro: #16724e; --fundo: #f0f2f5; --texto: #1a1a1a; }
+    body { font-family: system-ui, -apple-system, sans-serif; max-width: 480px; margin: 4px auto; padding: 0 4px; background: var(--fundo); color: var(--texto); }
+    
+    /* Abas de Navegação Super Compactas */
+    .abas { display: flex; gap: 3px; margin-bottom: 4px; }
     .aba-btn {
-      flex: 1; padding: 7px 6px; border: none; border-radius: 6px;
-      background: #e2e8f0; color: #334155; font-weight: bold; font-size: 12px;
-      cursor: pointer; transition: 0.2s; text-align: center;
+      flex: 1; padding: 5px 2px; border: none; border-radius: 4px;
+      background: #e2e8f0; color: #334155; font-weight: bold; font-size: 10px;
+      cursor: pointer; text-align: center; text-transform: uppercase;
     }
-    .aba-btn:hover { background: #cbd5e1; }
     .aba-btn.ativa { background: var(--verde); color: #fff; }
 
-    /* Seção compacta de resultado e navegador */
-    .card-resultado { padding: 7px 10px; }
-    .controles {
-      display: flex; align-items: center; gap: 4px; margin-bottom: 6px; flex-wrap: nowrap;
-    }
-    .nav-btn {
-      padding: 4px 7px; border: 1px solid #cbd5e1; border-radius: 5px;
-      background: #f8fafc; color: #334155; font-size: 12px; font-weight: bold;
-      cursor: pointer; line-height: 1.2; flex-shrink: 0;
-    }
-    .nav-btn:hover:not(:disabled) { background: #e2e8f0; }
-    .nav-btn:disabled { opacity: 0.4; cursor: not-allowed; }
-    select {
-      flex: 1; min-width: 0; padding: 4px 6px; border-radius: 5px;
-      border: 1px solid #cbd5e1; font-size: 12.5px; background: #fff;
+    /* Área de captura para o Print / Compartilhamento */
+    .extrato-container {
+      background: #fff; padding: 5px 6px; border-radius: 6px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1); border: 1px solid #ddd;
     }
 
-    .resultado-linha {
+    /* Cabeçalho Compacto do Sorteio */
+    .topo-sorteio {
       display: flex; align-items: center; justify-content: space-between;
-      gap: 8px; flex-wrap: wrap;
+      border-bottom: 1px dashed #ccc; padding-bottom: 4px; margin-bottom: 4px;
     }
-    .resultado-info { font-size: 12px; color: #475569; margin: 0; }
-    .resultado-bolas { display: flex; align-items: center; gap: 3px; flex-wrap: wrap; }
+    .titulo-extrato { font-size: 11px; font-weight: bold; color: var(--verde-escuro); margin: 0; }
+    .data-concurso { font-size: 9.5px; color: #555; }
+    
+    /* Controles e Bolas Sorteadas */
+    .barra-navegacao { display: flex; align-items: center; justify-content: space-between; gap: 3px; margin-bottom: 4px; }
+    .nav-btn {
+      padding: 2px 4px; border: 1px solid #cbd5e1; border-radius: 3px;
+      background: #f8fafc; color: #334155; font-size: 9px; font-weight: bold; cursor: pointer;
+    }
+    .nav-btn:disabled { opacity: 0.3; }
+    select { padding: 2px 4px; border-radius: 3px; border: 1px solid #cbd5e1; font-size: 10.5px; background: #fff; }
 
-    /* Bolas mais compactas */
-    .bola { display: inline-block; width: 24px; height: 24px; line-height: 24px; text-align: center; border-radius: 50%; background: #e2e8f0; font-weight: bold; margin: 1px; font-size: 11px; }
-    .acerto { background: var(--verde); color: #fff; }
-    .sorteada { background: var(--verde); color: #fff; width: 26px; height: 26px; line-height: 26px; font-size: 12px; margin: 0; }
-    .badge { font-size: 11px; font-weight: bold; color: var(--verde-escuro); margin-left: 4px; }
-    .vazio { color: #64748b; font-style: italic; padding: 8px 0; font-size: 13px; }
+    .sorteadas-row { display: flex; align-items: center; gap: 2px; }
+    .bola-sorteada {
+      display: inline-block; width: 19px; height: 19px; line-height: 19px;
+      text-align: center; border-radius: 50%; background: var(--verde);
+      color: #fff; font-weight: bold; font-size: 10.5px; margin: 0;
+    }
 
-    /* Tabela adensada */
+    /* Tabela Ultra Adensada */
     table { width: 100%; border-collapse: collapse; }
-    td, th { padding: 3px 4px; border-bottom: 1px solid #eee; text-align: left; vertical-align: middle; line-height: 1.15; font-size: 13px; }
-    th { font-size: 11px; color: #64748b; text-transform: uppercase; padding-bottom: 5px; }
+    th { font-size: 9px; color: #555; text-transform: uppercase; text-align: left; padding: 2px 1px; border-bottom: 1px solid #ccc; }
+    td { padding: 1.5px 1px; border-bottom: 1px solid #f0f0f0; font-size: 10px; vertical-align: middle; line-height: 1.1; }
     tr:last-child td { border-bottom: none; }
 
-    @media (max-width: 520px) {
-      .aba-btn { font-size: 11px; padding: 6px 4px; }
-      .bola { width: 22px; height: 22px; line-height: 22px; font-size: 10.5px; margin: 0.5px; }
-      .sorteada { width: 24px; height: 24px; line-height: 24px; font-size: 11px; }
-      td, th { padding: 3px 2px; font-size: 12px; }
+    .nome-volante { font-weight: 600; font-size: 10px; max-width: 105px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .bolas-jogo { display: flex; gap: 1.5px; align-items: center; }
+    .bola-jogo {
+      display: inline-block; width: 17px; height: 17px; line-height: 17px;
+      text-align: center; border-radius: 50%; background: #e8edf2;
+      font-weight: bold; font-size: 9.5px;
     }
+    .bola-jogo.acerto { background: var(--verde); color: #fff; }
+    
+    .col-acertos { text-align: center; font-weight: bold; font-size: 10.5px; width: 45px; }
+    .premio-badge { display: block; font-size: 7.5px; color: #d9381e; font-weight: bold; margin-top: -1px; }
+
+    /* Rodapé do Extrato */
+    .extrato-footer {
+      border-top: 1px dashed #ccc; margin-top: 4px; padding-top: 3px;
+      display: flex; justify-content: space-between; font-size: 8px; color: #777;
+    }
+
+    /* Botão de WhatsApp */
+    .whatsapp-container { display: flex; gap: 4px; margin-top: 6px; }
+    .btn-share {
+      flex: 1; padding: 6px; background: #25d366; color: #fff; border: none;
+      border-radius: 5px; font-weight: bold; font-size: 11px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 4px;
+    }
+    .btn-share:hover { background: #1ebd58; }
   </style>
 </head>
 <body>
 
-  <!-- Navegação das 3 Páginas -->
+  <!-- Abas Super Compactas -->
   <nav class="abas">
     <button class="aba-btn" data-grupo="TREZE" onclick="mudarPagina('TREZE')">TREZE DE OURO</button>
     <button class="aba-btn" data-grupo="MEGA" onclick="mudarPagina('MEGA')">MEGA SENA 2026</button>
-    <button class="aba-btn" data-grupo="OUTROS" onclick="mudarPagina('OUTROS')">OUTROS CONCURSOS</button>
+    <button class="aba-btn" data-grupo="OUTROS" onclick="mudarPagina('OUTROS')">OUTROS</button>
   </nav>
 
-  <!-- Resultado e Seletor Compacto dos últimos 40 concursos -->
-  <div class="card card-resultado">
-    <div class="controles">
-      <button class="nav-btn" id="btn-antigo" onclick="irParaConcurso('antigo')" title="Mais antigo">⏮</button>
-      <button class="nav-btn" id="btn-anterior" onclick="irParaConcurso('anterior')" title="Anterior">◀</button>
-      <select id="select-concurso" onchange="renderizarConferencia()">
-        <option>Carregando últimos 40...</option>
-      </select>
-      <button class="nav-btn" id="btn-proximo" onclick="irParaConcurso('proximo')" title="Próximo">▶</button>
-      <button class="nav-btn" id="btn-atual" onclick="irParaConcurso('atual')" title="Mais atual">⏭</button>
+  <!-- Container do Extrato (Tudo o que entra no print/imagem) -->
+  <div class="extrato-container" id="extrato-print">
+    <div class="topo-sorteio">
+      <div>
+        <h1 class="titulo-extrato" id="extrato-grupo-titulo">BOLÃO: TREZE DE OURO</h1>
+        <div class="data-concurso" id="concurso-info">Concurso: -- | --/--/----</div>
+      </div>
+      <div class="sorteadas-row" id="sorteadas-lista">
+        <!-- Bolas do resultado -->
+      </div>
     </div>
-    <div id="resultado" class="resultado-linha">
-      <span class="resultado-info">Buscando resultados oficiais...</span>
+
+    <div class="barra-navegacao" data-html2canvas-ignore="true">
+      <div>
+        <button class="nav-btn" id="btn-antigo" onclick="irParaConcurso('antigo')" title="Mais antigo">⏮</button>
+        <button class="nav-btn" id="btn-anterior" onclick="irParaConcurso('anterior')" title="Anterior">◀</button>
+      </div>
+      <select id="select-concurso" onchange="renderizarConferencia()">
+        <option>Carregando...</option>
+      </select>
+      <div>
+        <button class="nav-btn" id="btn-proximo" onclick="irParaConcurso('proximo')" title="Próximo">▶</button>
+        <button class="nav-btn" id="btn-atual" onclick="irParaConcurso('atual')" title="Mais atual">⏭</button>
+      </div>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 32%">Volante</th>
+          <th style="width: 53%">Dezenas</th>
+          <th style="width: 15%; text-align: center;">Pts</th>
+        </tr>
+      </thead>
+      <tbody id="tabela-corpo">
+        <tr><td colspan="3" style="text-align:center; font-style:italic; font-size:10px; padding:10px;">Carregando dados...</td></tr>
+      </tbody>
+    </table>
+
+    <div class="extrato-footer">
+      <span>Bolão Mega-Sena • Conferência Automática</span>
+      <span id="timestamp-atual"></span>
     </div>
   </div>
 
-  <!-- Tabela de Volantes -->
-  <div class="card">
-    <h2 id="titulo-pagina">Conferência - Volantes</h2>
-    <table id="tabela-jogos">
-      <thead>
-        <tr>
-          <th>Volante</th>
-          <th>Dezenas</th>
-          <th>Acertos</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr><td colspan="3" class="vazio">Carregando volantes...</td></tr>
-      </tbody>
-    </table>
+  <!-- Botão de gerar imagem -->
+  <div class="whatsapp-container">
+    <button class="btn-share" onclick="gerarImagemExtrato()">
+      📸 Gerar Imagem p/ WhatsApp
+    </button>
   </div>
 
   <script>
-    // 1. COLE AQUI o link CSV publicado do seu Google Sheets
+    // 1. COLE SEU LINK CSV DO GOOGLE SHEETS AQUI:
     const URL_PLANILHA_CSV = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTYm4TuwDuAMbpjXNQIsfbdQ4Elgxvb7FYeFuNwNA3-CmPqX6iJnCWnVhTXyHKUKYLjDGz2t5SyIL-_/pub?output=csv";
 
-    // API gratuita para buscar o último concurso e concursos específicos
     const API_ULTIMO = "https://loteriascaixa-api.herokuapp.com/api/megasena/latest";
     const API_CONCURSO = (num) => `https://loteriascaixa-api.herokuapp.com/api/megasena/${num}`;
 
-    const TITULOS_GRUPOS = {
-      TREZE: "TREZE DE OURO",
-      MEGA: "MEGA SENA 2026",
-      OUTROS: "OUTROS CONCURSOS"
+    const TITULOS = {
+      TREZE: "BOLÃO: TREZE DE OURO",
+      MEGA: "BOLÃO: MEGA SENA 2026",
+      OUTROS: "BOLÃO: OUTROS CONCURSOS"
     };
 
-    let concursos = [];   // Armazena os últimos 40 concursos (índice 0 = mais atual, último índice = mais antigo)
-    let volantes = [];    // Armazena todos os volantes da planilha
+    let concursos = [];
+    let volantes = [];
     let grupoAtual = "TREZE";
 
     function lerGrupoDaUrl() {
       const hash = window.location.hash.replace('#', '').toUpperCase();
-      if (hash === 'MEGA' || hash === 'TREZE' || hash === 'OUTROS') {
-        return hash;
-      }
-      return 'TREZE';
+      return (hash === 'MEGA' || hash === 'TREZE' || hash === 'OUTROS') ? hash : 'TREZE';
     }
 
     function mudarPagina(grupo) {
@@ -139,7 +172,7 @@
       document.querySelectorAll('.aba-btn').forEach(btn => {
         btn.classList.toggle('ativa', btn.dataset.grupo === grupo);
       });
-      document.getElementById('titulo-pagina').innerText = `Volantes: ${TITULOS_GRUPOS[grupo]}`;
+      document.getElementById('extrato-grupo-titulo').innerText = TITULOS[grupo];
       renderizarConferencia();
     }
 
@@ -171,7 +204,7 @@
       document.querySelectorAll('.aba-btn').forEach(btn => {
         btn.classList.toggle('ativa', btn.dataset.grupo === grupoAtual);
       });
-      document.getElementById('titulo-pagina').innerText = `Volantes: ${TITULOS_GRUPOS[grupoAtual]}`;
+      document.getElementById('extrato-grupo-titulo').innerText = TITULOS[grupoAtual];
 
       try {
         const [resCsv, resUltimo] = await Promise.all([
@@ -198,12 +231,12 @@
 
         const select = document.getElementById('select-concurso');
         select.innerHTML = concursos.map((c, idx) =>
-          `<option value="${idx}">Concurso ${c.concurso} (${c.data})</option>`
+          `<option value="${idx}">Conc. ${c.concurso} (${c.data})</option>`
         ).join('');
 
         renderizarConferencia();
       } catch (err) {
-        document.getElementById('resultado').innerHTML = `<span class="resultado-info">Erro ao carregar dados. Verifique o link CSV da planilha.</span>`;
+        document.getElementById('concurso-info').innerText = "Erro ao carregar dados.";
         console.error(err);
       }
     }
@@ -214,7 +247,6 @@
         const cols = linha.split(',').map(c => c.replace(/"/g, '').trim());
         return {
           nome: cols[0] || "",
-          concursoPlanilha: cols[1] || "",
           dezenas: cols.slice(2).filter(Boolean).map(n => n.padStart(2, '0'))
         };
       }).filter(v => v.nome !== "");
@@ -238,16 +270,19 @@
 
       const dezenasSorteadas = sorteio.dezenas.map(n => String(n).padStart(2, '0'));
 
-      document.getElementById('resultado').innerHTML = `
-        <p class="resultado-info"><strong>Concurso ${sorteio.concurso}</strong> (${sorteio.data})</p>
-        <div class="resultado-bolas">${dezenasSorteadas.map(d => `<span class="bola sorteada">${d}</span>`).join('')}</div>
-      `;
+      document.getElementById('concurso-info').innerHTML = `Conc. <strong>${sorteio.concurso}</strong> • ${sorteio.data}`;
+      document.getElementById('sorteadas-lista').innerHTML = dezenasSorteadas.map(d =>
+        `<span class="bola-sorteada">${d}</span>`
+      ).join('');
+
+      const dataHoje = new Date();
+      document.getElementById('timestamp-atual').innerText = dataHoje.toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
 
       const filtrados = filtrarPorGrupo(volantes, grupoAtual);
-      const tbody = document.querySelector('#tabela-jogos tbody');
+      const tbody = document.getElementById('tabela-corpo');
 
       if (filtrados.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="3" class="vazio">Nenhum volante encontrado para ${TITULOS_GRUPOS[grupoAtual]}.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="3" style="text-align:center; font-style:italic; padding:6px;">Nenhum volante neste grupo.</td></tr>`;
         return;
       }
 
@@ -256,22 +291,53 @@
         const htmlBolas = v.dezenas.map(num => {
           const acertou = dezenasSorteadas.includes(num);
           if (acertou) acertos++;
-          return `<span class="bola ${acertou ? 'acerto' : ''}">${num}</span>`;
+          return `<span class="bola-jogo ${acertou ? 'acerto' : ''}">${num}</span>`;
         }).join('');
 
         let premio = '';
-        if (acertos === 6) premio = ' (SENA!)';
-        else if (acertos === 5) premio = ' (QUINA!)';
-        else if (acertos === 4) premio = ' (QUADRA!)';
+        if (acertos === 6) premio = '<span class="premio-badge">SENA</span>';
+        else if (acertos === 5) premio = '<span class="premio-badge">QUINA</span>';
+        else if (acertos === 4) premio = '<span class="premio-badge">QUADRA</span>';
 
         return `
           <tr>
-            <td><strong>${v.nome}</strong></td>
-            <td>${htmlBolas}</td>
-            <td><strong>${acertos}</strong><span class="badge">${premio}</span></td>
+            <td><div class="nome-volante">${v.nome}</div></td>
+            <td><div class="bolas-jogo">${htmlBolas}</div></td>
+            <td class="col-acertos">${acertos}${premio}</td>
           </tr>
         `;
       }).join('');
+    }
+
+    function gerarImagemExtrato() {
+      const target = document.getElementById('extrato-print');
+      
+      // Ajusta escala para alta definição no celular
+      html2canvas(target, {
+        scale: 2,
+        useCORS: true,
+        backgroundColor: '#ffffff',
+        logging: false
+      }).then(canvas => {
+        canvas.toBlob(blob => {
+          const file = new File([blob], `extrato-${grupoAtual.toLowerCase()}.png`, { type: 'image/png' });
+          
+          // Se o navegador aceitar compartilhamento direto (Safari/Chrome no Celular)
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            navigator.share({
+              files: [file],
+              title: `Conferência Mega-Sena - ${TITULOS[grupoAtual]}`,
+              text: `Conferência automática - Concurso`
+            }).catch(e => console.log('Compartilhamento cancelado', e));
+          } else {
+            // Fallback: Baixa a imagem gerada
+            const link = document.createElement('a');
+            link.download = `extrato-${grupoAtual.toLowerCase()}-${Date.now()}.png`;
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+          }
+        }, 'image/png');
+      });
     }
 
     inicializar();

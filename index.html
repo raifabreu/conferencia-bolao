@@ -74,13 +74,13 @@
     <button class="aba-btn" data-grupo="OUTROS" onclick="mudarPagina('OUTROS')">OUTROS CONCURSOS</button>
   </nav>
 
-  <!-- Resultado e Seletor Compacto dos últimos 20 concursos -->
+  <!-- Resultado e Seletor Compacto dos últimos 40 concursos -->
   <div class="card card-resultado">
     <div class="controles">
       <button class="nav-btn" id="btn-antigo" onclick="irParaConcurso('antigo')" title="Mais antigo">⏮</button>
       <button class="nav-btn" id="btn-anterior" onclick="irParaConcurso('anterior')" title="Anterior">◀</button>
       <select id="select-concurso" onchange="renderizarConferencia()">
-        <option>Carregando últimos 20...</option>
+        <option>Carregando últimos 40...</option>
       </select>
       <button class="nav-btn" id="btn-proximo" onclick="irParaConcurso('proximo')" title="Próximo">▶</button>
       <button class="nav-btn" id="btn-atual" onclick="irParaConcurso('atual')" title="Mais atual">⏭</button>
@@ -121,7 +121,7 @@
       OUTROS: "OUTROS CONCURSOS"
     };
 
-    let concursos = [];   // Armazena os últimos 20 concursos (índice 0 = mais atual, último índice = mais antigo)
+    let concursos = [];   // Armazena os últimos 40 concursos (índice 0 = mais atual, último índice = mais antigo)
     let volantes = [];    // Armazena todos os volantes da planilha
     let grupoAtual = "TREZE";
 
@@ -186,7 +186,7 @@
         const numUltimo = ultimo.concurso;
 
         const promessas = [];
-        for (let i = 1; i < 20; i++) {
+        for (let i = 1; i < 40; i++) {
           promessas.push(
             fetch(API_CONCURSO(numUltimo - i))
               .then(r => r.ok ? r.json() : null)

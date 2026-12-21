@@ -211,6 +211,7 @@
 
     async function inicializar() {
       grupoAtual = lerGrupoDaUrl();
+      aplicarTema(grupoAtual); 
       document.querySelectorAll('.aba-btn').forEach(btn => {
         btn.classList.toggle('ativa', btn.dataset.grupo === grupoAtual);
       });
@@ -318,7 +319,20 @@
         `;
       }).join('');
     }
-
+    function aplicarTema(grupo) {
+      document.body.classList.remove('tema-treze', 'tema-mega', 'tema-outros');
+      document.body.classList.add(`tema-${grupo.toLowerCase()}`);
+    }
+    function mudarPagina(grupo) {
+      grupoAtual = grupo;
+      window.location.hash = grupo.toLowerCase();
+      aplicarTema(grupo); // <-- adicione esta linha
+      document.querySelectorAll('.aba-btn').forEach(btn => {
+        btn.classList.toggle('ativa', btn.dataset.grupo === grupo);
+      });
+      document.getElementById('extrato-grupo-titulo').innerText = TITULOS[grupo];
+      renderizarConferencia();
+    }
     function gerarImagemExtrato() {
       const target = document.getElementById('extrato-print');
       
@@ -326,7 +340,7 @@
       html2canvas(target, {
         scale: 2,
         useCORS: true,
-        backgroundColor: '#ffffff',
+        // backgroundColor: '#ffffff', -- comentado para que siga a cor do background do grupo
         logging: false
       }).then(canvas => {
         canvas.toBlob(blob => {

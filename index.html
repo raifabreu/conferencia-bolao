@@ -168,6 +168,7 @@
     };
 
     let concursos = [];
+    let resumoCompartilhamento = { concurso: "", premiacao: "Sem premiação" };
     let volantes = [];
     let grupoAtual = "TREZE";
 
@@ -296,6 +297,42 @@
         tbody.innerHTML = `<tr><td colspan="3" style="text-align:center; font-style:italic; padding:6px;">Nenhum volante neste grupo.</td></tr>`;
         return;
       }
+      let maiorAcerto = 0; // <-- adicione esta linha antes do tbody.innerHTML
+
+      tbody.innerHTML = filtrados.map(v => {
+        let acertos = 0;
+        const htmlBolas = v.dezenas.map(num => {
+          const acertou = dezenasSorteadas.includes(num);
+          if (acertou) acertos++;
+          return `<span class="bola-jogo ${acertou ? 'acerto' : ''}">${num}</span>`;
+        }).join('');
+
+        if (acertos > maiorAcerto) maiorAcerto = acertos; // <-- adicione esta linha
+
+        let premio = '';
+        if (acertos === 6) premio = '<span class="premio-badge">SENA</span>';
+        else if (acertos === 5) premio = '<span class="premio-badge">QUINA</span>';
+        else if (acertos === 4) premio = '<span class="premio-badge">QUADRA</span>';
+
+        return `
+          <tr>
+            <td><div class="nome-volante">${v.nome}</div></td>
+            <td><div class="bolas-jogo">${htmlBolas}</div></td>
+            <td class="col-acertos">${acertos}${premio}</td>
+          </tr>
+        `;
+      }).join('');
+
+      // Define o texto da premiação para o compartilhamento
+      let statusPremio = "Sem premiação";
+      if (maiorAcerto === 6) statusPremio = "Sena";
+      else if (maiorAcerto === 5) statusPremio = "Quina";
+      else if (maiorAcerto === 4) statusPremio = "Quadra";
+
+      resumoCompartilhamento = {
+        concurso: sorteio.concurso,
+        premiacao: statusPremio
+      };
 
       tbody.innerHTML = filtrados.map(v => {
         let acertos = 0;
@@ -351,8 +388,9 @@
             navigator.share({
               files: [file],
               title: `Conferência Mega-Sena - ${TITULOS[grupoAtual]}`,
-              text: `Conferência automática - Concurso`
+              text: `Conferência automática - Concurso ${resumoCompartilhamento.concurso} - ${resumoCompartilhamento.premiacao}`
             }).catch(e => console.log('Compartilhamento cancelado', e));
+
           } else {
             // Fallback: Baixa a imagem gerada
             const link = document.createElement('a');
